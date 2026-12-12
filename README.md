@@ -1,4 +1,6 @@
-# Geschichtenkarten
+# Tiny Tales
+
+**Geschichtenkarten**
 
 Ein Erzählspiel mit Bildkarten im Risografie-Look. Runde für Runde kommen neue Karten auf den Tisch, und daraus wird gemeinsam eine Geschichte erzählt.
 

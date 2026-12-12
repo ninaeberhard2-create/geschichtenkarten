@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Geschichtenkarten</title>
-<meta name="claude:search" content="Ein Erzählspiel mit Bildkarten im Risografie-Look: Eine Einführung zum Durchwischen erklärt das Spiel, dann wählt man ein Erzählschema wie Story Spine, Heldenreise, Spannungsbogen oder Kishōtenketsu, die Zahl der Runden und Karten, und erzählt Reihe für Reihe eine Geschichte. Zu jedem Schema gibt es eine kurze Anleitung mit Beispielgeschichte. Farbige Karten im Tarot-Format nach Figuren, Orten, Dingen und Ereignissen, ähnlich wie Story Cubes oder Erzählkarten.">
+<title>Tiny Tales</title>
+<meta name="claude:search" content="Tiny Tales ist ein Erzählspiel mit Bildkarten im Risografie-Look: Eine Einführung zum Durchwischen erklärt das Spiel, dann wählt man ein Erzählschema wie Story Spine, Heldenreise, Spannungsbogen oder Kishōtenketsu, die Zahl der Runden und Karten, und erzählt Reihe für Reihe eine Geschichte. Zu jedem Schema gibt es eine kurze Anleitung mit Beispielgeschichte. Farbige Karten im Tarot-Format nach Figuren, Orten, Dingen und Ereignissen, ähnlich wie Story Cubes oder Erzählkarten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;800&family=Bagel+Fat+One&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f6f3ec;--ink:#1d1d1b;--soft:#4a4a52;--pink:#ff48b0;--blue:#2d3c6e;--cw:120px}
 *{box-sizing:border-box;min-width:0}
@@ -81,7 +81,8 @@ h2{font:400 clamp(28px,7vw,38px)/1.05 "Archivo Black",Archivo,sans-serif;margin:
 .go .fan img{animation:fly .7s cubic-bezier(.2,.9,.25,1.2) forwards,bob 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*.12s),calc(1s + var(--i)*.25s)}
 @keyframes fly{from{opacity:0;transform:translateY(70vh) rotate(0deg)}to{opacity:1;transform:translateX(var(--x)) rotate(var(--r))}}
 @keyframes bob{0%,100%{transform:translateX(var(--x)) rotate(var(--r));opacity:1}50%{transform:translateX(var(--x)) translateY(-8px) rotate(calc(var(--r) * 1.15));opacity:1}}
-.title{display:grid;margin:0;font:400 clamp(38px,10.4vw,84px)/.98 "Archivo Black",Archivo,sans-serif;hyphens:manual}
+.title{display:grid;margin:0;font:400 clamp(56px,19vw,124px)/1 "Bagel Fat One","Archivo Black",sans-serif;white-space:nowrap}
+.sub{margin:-4px 0 0;font-weight:800;font-size:17px;color:var(--blue)}
 .title span{grid-area:1/1}
 .title .a{color:var(--pink)}
 .title .b{color:var(--blue);mix-blend-mode:multiply}
@@ -111,7 +112,8 @@ h2{font:400 clamp(28px,7vw,38px)/1.05 "Archivo Black",Archivo,sans-serif;margin:
 </style>
 <section id="intro" hidden>
   <div class="fan" id="fan" aria-hidden="true"></div>
-  <h1 class="title" aria-label="Geschichtenkarten"><span class="a" aria-hidden="true">Geschichten&shy;karten</span><span class="b" aria-hidden="true">Geschichten&shy;karten</span></h1>
+  <h1 class="title" aria-label="Tiny Tales – Geschichtenkarten"><span class="a" aria-hidden="true">Tiny Tales</span><span class="b" aria-hidden="true">Tiny Tales</span></h1>
+  <p class="sub rise" style="--d:-.4s" aria-hidden="true">Geschichtenkarten</p>
   <div class="legend rise" id="legend" aria-label="Kartenarten"></div>
   <div class="box rise" style="--d:.12s">
     <div class="lbl">Erzählschema</div>
