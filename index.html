@@ -64,7 +64,7 @@ h2{font:400 clamp(28px,7vw,38px)/1.05 "Archivo Black",Archivo,sans-serif;margin:
     <article class="slide"><div class="vis fan3" id="ob1"></div><h2>Erzählt gemeinsam eine Geschichte</h2><p>Runde für Runde kommen Bildkarten auf den Tisch. Ihr erzählt, wie die Bilder zusammenhängen.</p></article>
     <article class="slide"><div class="vis" id="ob2"></div><h2>Vier Zutaten</h2><p>Die Farbe zeigt, was eine Karte in die Geschichte bringt: wer, wo, womit und was passiert.</p></article>
     <article class="slide"><div class="vis" id="ob3"></div><h2>Reihe für Reihe</h2><p>Jede Reihe ist ein Abschnitt der Geschichte, der Satzanfang darüber hilft beim Weitererzählen. Die erste Karte ist immer eine Figur.</p></article>
-    <article class="slide"><div class="vis" id="ob4"></div><h2>Erzählschemen</h2><p>Ein Schema gibt der Geschichte ihre Form und bestimmt, wie viele Karten pro Runde kommen. Wählt eins aus oder lasst es auslosen, zu jedem gibt es eine Anleitung mit Beispiel.</p></article>
+    <article class="slide"><div class="vis" id="ob4"></div><h2>Erzählschemen</h2><p>Ein Schema gibt der Geschichte ihre Form und legt Runden und Karten fest. Wählt eins aus, lasst es auslosen oder stellt eigene Regeln ein. Zu jedem Schema gibt es eine Anleitung mit Beispiel.</p></article>
     <article class="slide"><div class="vis" id="ob5"></div><h2>Tauschen und Menü</h2><p>Passt ein Bild nicht, tippt darauf: Es kommt ein neues der gleichen Art. Über das Menü oben rechts könnt ihr neu mischen oder das Schema nachlesen.</p></article>
   </div>
   <div class="obnav">
@@ -102,6 +102,17 @@ h2{font:400 clamp(28px,7vw,38px)/1.05 "Archivo Black",Archivo,sans-serif;margin:
 #planInfo{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--bg);text-align:left}
 #planInfo p{margin:0;font-size:15px;color:var(--soft)}
 #planInfo .link{justify-self:start;padding:6px 0}
+#planInfo .sum{font-weight:800;color:var(--ink)}
+.cust{display:grid;gap:6px}
+.cust>div{display:flex;align-items:center;gap:10px}
+.cust b{font-size:14px;width:68px;flex:none}
+.cust em{font-style:normal;font-weight:800;font-size:14px}
+.cust span:last-child:not(.step){display:flex;gap:4px}
+.cust i{width:14px;height:24px;border-radius:3px;border:2px solid var(--ink);background:var(--c)}
+.step{display:flex;align-items:center;border:2px solid var(--ink);border-radius:999px;background:#fff;flex:none}
+.step button{width:44px;height:40px;border:0;background:none;font-weight:800;font-size:20px;border-radius:999px}
+.step button:disabled{opacity:.3;cursor:default}
+.step output{min-width:20px;text-align:center;font-weight:800}
 .setup{display:flex;flex-wrap:wrap;gap:14px 20px}
 .ctl{display:grid;gap:6px;font-weight:800;font-size:14px;text-align:left}
 .seg{display:flex;border:2px solid var(--ink);border-radius:999px;padding:3px;background:#fff}
@@ -119,10 +130,6 @@ h2{font:400 clamp(28px,7vw,38px)/1.05 "Archivo Black",Archivo,sans-serif;margin:
     <div class="lbl">Erzählschema</div>
     <div class="chips" id="schemeChips" role="group" aria-label="Erzählschema"></div>
     <div id="planInfo" aria-live="polite"></div>
-    <div class="setup">
-      <div class="ctl">Runden<div class="seg" id="segR"><button data-v="3" aria-pressed="false">3</button><button data-v="4" aria-pressed="true">4</button></div></div>
-      <div class="ctl">Karten pro Runde<div class="seg" id="segN"><button data-v="0" aria-pressed="true">Schema</button><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button></div></div>
-    </div>
   </div>
   <button class="btn rise" id="start" style="--d:.25s">Los geht’s</button>
   <p class="tip rise" style="--d:.4s"><button class="link" id="obOpen">Einführung ansehen</button><br>Illustrationen: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0</p>
@@ -131,7 +138,7 @@ h2{font:400 clamp(28px,7vw,38px)/1.05 "Archivo Black",Archivo,sans-serif;margin:
 <style>
 #game{min-height:100dvh;display:flex;flex-direction:column}
 #table{flex:1;padding:max(70px,calc(env(safe-area-inset-top) + 64px)) 12px 18px;display:flex;flex-direction:column;gap:14px;justify-content:center}
-.round{display:grid;gap:6px}
+.round{display:grid;gap:6px;scroll-margin:76px 0 100px}
 .round>p{margin:0;text-align:center;font-weight:800;font-size:15px;line-height:1.2}
 .round.later>p{opacity:.45}
 .row{display:flex;justify-content:center;gap:12px}
@@ -276,42 +283,46 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // Erzählschemen. Gemeinsamer Kern der Modelle: Ausgangslage → Störung → Weg/Prüfung → Auflösung;
 // Kishōtenketsu als Gegenmodell ohne Konflikt (Wendung statt Kampf).
-// Phase: [Satzanfang, Kartenarten nach Priorität (0 Figur, 1 Ort, 2 Ding, 3 Ereignis), Kartenzahl im Schema]
-// Wenige Karten an Wendepunkten bündeln die Aufmerksamkeit, viele Karten öffnen die Welt.
+// Phase: [Satzanfang, Kartenarten nach Priorität (0 Figur, 1 Ort, 2 Ding, 3 Ereignis), Kartenzahl]
+// Runden folgen den Phasen des Modells; jedes Schema hat 8 Karten. Wendepunkte bekommen 1 Karte,
+// damit sie im Mittelpunkt stehen; Ausgangslage und Weg bekommen mehr, weil dort die Welt entsteht.
 const SCHEMES=[
  {n:'Story Spine',src:'nach Kenn Adams, aus dem Improtheater',good:'Der leichteste Einstieg: Jede Runde ist ein Satzanfang, die Geschichte erzählt sich fast von selbst.',
-  r4:[['Es war einmal …',[0,1,2],3],['Bis eines Tages …',[3,0,2],1],['Deshalb …',[2,1,0],3],['Bis schließlich …',[3,2,1],2]],
-  r3:[['Es war einmal …',[0,1,2],3],['Bis eines Tages …',[3,0,2],2],['Deshalb … bis schließlich …',[2,3,1],3]],
-  ex:[[['Fuchs','Leuchtturm','Laterne'],'Es war einmal ein Fuchs, der auf einem Leuchtturm wohnte und jeden Abend die große Laterne anzündete.'],
+  r4:[['Es war einmal …',[0,1,2],2],['Jeden Tag …',[2,1,0],1],['Bis eines Tages …',[3,0,2],1],['Deshalb …',[2,0,1],2],['Bis schließlich …',[3,1,2],2]],
+  ex:[[['Fuchs','Leuchtturm'],'Es war einmal ein Fuchs, der auf einem Leuchtturm wohnte.'],
+      [['Laterne'],'Jeden Abend zündete er die große Laterne an, damit die Schiffe sicher nach Hause fanden.'],
       [['Gewitter'],'Bis eines Tages ein Gewitter kam und die Laterne zerbrach.'],
-      [['Schatzkarte','Höhle','Eule'],'Deshalb folgte er einer alten Schatzkarte bis zu einer Höhle. Dort wohnte eine Eule, die wusste, wo man Licht findet.'],
-      [['Sternschnuppe','Kristallkugel'],'Bis schließlich eine Sternschnuppe in die Kristallkugel der Eule fiel – und der Leuchtturm wieder strahlte.']]},
+      [['Schatzkarte','Eule'],'Deshalb folgte er einer alten Schatzkarte und traf eine Eule, die wusste, wo man Licht findet.'],
+      [['Sternschnuppe','Höhle'],'Bis schließlich eine Sternschnuppe in eine Höhle fiel. Der Fuchs trug ihr Licht nach Hause, und der Leuchtturm strahlte wieder.']]},
  {n:'Heldenreise',src:'nach Joseph Campbell und Christopher Vogler, verkürzt',good:'Für Abenteuer: Jemand bricht auf, besteht eine Prüfung und kommt verändert zurück.',
   r4:[['In der gewohnten Welt …',[0,1,2],2],['Der Ruf ins Abenteuer …',[3,1,0],1],['Die Prüfung …',[0,2,3],3],['Die Rückkehr …',[2,1,3],2]],
-  r3:[['In der gewohnten Welt …',[0,1,2],2],['Aufbruch und Prüfung …',[3,0,2],3],['Die Rückkehr …',[2,1,3],2]],
   ex:[[['Schnecke','Pilzhaus'],'Eine Schnecke lebt gemütlich in ihrem Pilzhaus am Waldrand.'],
       [['Alarm'],'Eines Morgens läuten alle Glocken: Der Wald trocknet aus.'],
       [['Drache','Kessel','Zauber'],'Nur ein Trank aus dem Kessel des Drachen kann helfen. Mit einem Zauber macht sich die Schnecke unsichtbar und kriecht an ihm vorbei.'],
       [['Zaubertrank','Wald'],'Zurück im Wald gießt sie den Zaubertrank aus – und alles wird wieder grün. Seitdem traut sie sich mehr zu.']]},
  {n:'Spannungsbogen',src:'Einleitung, Hauptteil mit Höhepunkt, Schluss – wie im Aufsatz',good:'Für Krimi- und Gruselgeschichten: Die Spannung steigt bis zu einem Höhepunkt und löst sich dann.',
   r4:[['Wer? Wo? Wann? …',[0,1,2],3],['Dann wird es spannend …',[2,3,0],2],['Der Höhepunkt …',[3,0,1],1],['Zum Schluss …',[1,0,2],2]],
-  r3:[['Wer? Wo? Wann? …',[0,1,2],3],['Der Höhepunkt …',[3,2,0],2],['Zum Schluss …',[1,0,2],2]],
   ex:[[['Katze','Uhrturm','Lupe'],'Kommissarin Katze wohnt im alten Uhrturm. Ihre Lupe hat sie immer dabei.'],
       [['Schlüssel','Beobachtet'],'Eines Nachts ist der Schlüssel zum Turm verschwunden. Und sie hat das Gefühl, beobachtet zu werden.'],
       [['Finsternis'],'Um Mitternacht gehen alle Lichter aus. Ein Flattern, ein Klirren – dann Stille.'],
       [['Baumhaus','Fledermaus'],'Die Spur führt zu einem Baumhaus: Eine Fledermaus sammelt glänzende Dinge. Sie gibt den Schlüssel zurück und bekommt einen eigenen.']]},
  {n:'Kishōtenketsu',src:'vierteilige Erzählform aus China, Korea und Japan',good:'Für ruhige Geschichten ohne Bösewicht: Statt eines Kampfes bringt eine überraschende Wendung alles in Bewegung.',
   r4:[['Da ist …',[0,1,2],2],['Jeden Tag …',[2,0,1],3],['Ganz unerwartet …',[3,1,2],1],['Und so hängt alles zusammen …',[2,0,1],2]],
-  r3:[['Da ist … und jeden Tag …',[0,1,2],3],['Ganz unerwartet …',[3,1,2],1],['Und so hängt alles zusammen …',[2,0,1],2]],
   ex:[[['Elefant','Insel'],'Da ist ein Elefant, der allein auf einer kleinen Insel lebt.'],
       [['Angel','Frosch','Brücke'],'Jeden Tag angelt er an der alten Brücke, und ein Frosch erzählt ihm Witze.'],
       [['Schneefall'],'Ganz unerwartet fällt Schnee – mitten im Sommer.'],
       [['Teekanne','Schneemann'],'Die beiden bauen einen Schneemann und kochen Tee. Seitdem wartet die ganze Insel jeden Sommer auf den Schnee.']]}
 ];
 const MAXFIG=3; // wenige Figuren halten die Geschichte erzählbar
-const plan=(s,r,p)=>(r===3?s.r3:s.r4).map(([lead,slots,n])=>({lead,cats:slots.slice(0,p||n)}));
-const counts=(s,r)=>(r===3?s.r3:s.r4).map(x=>x[2]).join(' · ');
-const planHTML=P=>`<div class="plan">${P.map(r=>`<div><span>${r.cats.map(c=>`<i style="--c:${CATS[c].hex}" title="${CATS[c].n}"></i>`).join('')}</span><small>${r.lead}</small></div>`).join('')}</div>`;
+const plan=s=>s.r4.map(([lead,slots,n])=>({lead,cats:slots.slice(0,n)}));
+const counts=s=>s.r4.map(x=>x[2]).join(' · ');
+const total=P=>P.reduce((a,r)=>a+r.cats.length,0);
+const sum=P=>`${P.length} Runden · ${total(P)} Karten`;
+// Eigene Regeln: Runden und Karten frei, Kartenarten gemischt, erste Karte eine Figur
+const CUSTOM=SCHEMES.length;let custom=[2,2,2,2];
+const MIDS=['Dann …','Plötzlich …','Deshalb …','Doch dann …'];
+const customPlan=()=>custom.map((n,i)=>({lead:i===0?'Am Anfang …':i===custom.length-1?'Am Ende …':MIDS[(i-1)%MIDS.length],cats:Array.from({length:n},(_,k)=>i===0&&k===0?0:null)}));
+const planHTML=P=>`<div class="plan">${P.map(r=>`<div><span>${r.cats.map(c=>c==null?'<i style="--c:#fff" title="gemischt"></i>':`<i style="--c:${CATS[c].hex}" title="${CATS[c].n}"></i>`).join('')}</span><small>${r.lead}</small></div>`).join('')}</div>`;
 
 // Bilder: je Motiv einmal drucken und merken (Beispiele, Einführung)
 const cache=new Map();
@@ -320,7 +331,7 @@ const printed=ic=>{if(!cache.has(ic[0]))cache.set(ic[0],paint(ic));return cache.
 const mc=(ic,w)=>`<img class="mc" ${w?`style="--w:${w}"`:''} src="${printed(ic)}" alt="${CATS[ic[2]].n}: ${esc(ic[0])}">`;
 
 // Zustand
-let schemeSel=-1,rounds=4,perSel=0,scheme=SCHEMES[0],P=[],rows=[],deck=[],uid=0;
+let schemeSel=-1,rounds=4,scheme=SCHEMES[0],P=[],rows=[],deck=[],uid=0;
 const onboard=$('onboard'),intro=$('intro'),game=$('game'),table=$('table'),next=$('next');
 
 // ---- Einführung
@@ -343,8 +354,8 @@ function buildOnboard(){
   const one=k=>shuffle(ICONS.filter(x=>x[2]===k))[0];
   $('ob1').innerHTML=[one(1),one(0),one(3)].map(ic=>mc(ic)).join('');
   $('ob2').innerHTML=CATS.map((c,k)=>`<figure>${mc(one(k),'min(70px,19vw)')}<figcaption>${c.pl}</figcaption></figure>`).join('');
-  $('ob3').innerHTML=planHTML(plan(SCHEMES[0],4,0));
-  $('ob4').innerHTML=`<div class="list4">${SCHEMES.map(s=>`<div>${s.n}<span>${counts(s,4)}</span></div>`).join('')}</div>`;
+  $('ob3').innerHTML=planHTML(plan(SCHEMES[0]));
+  $('ob4').innerHTML=`<div class="list4">${SCHEMES.map(s=>`<div>${s.n}<span>${counts(s)}</span></div>`).join('')}<div>Eigene Regeln<span>frei</span></div></div>`;
   $('ob5').innerHTML=`<div class="tap">${mc(one(2),'110px')}</div><span class="pill"><i class="burger" aria-hidden="true"></i>Menü</span>`;
 }
 function showOnboard(){
@@ -364,7 +375,7 @@ function showIntro(){
   intro.classList.remove('go');void intro.offsetWidth;intro.classList.add('go');
   scrollTo(0,0);
 }
-$('schemeChips').innerHTML=['Zufall',...SCHEMES.map(s=>s.n)].map((n,i)=>`<button data-v="${i-1}" aria-pressed="${i===0}">${n}</button>`).join('');
+$('schemeChips').innerHTML=['Zufall',...SCHEMES.map(s=>s.n),'Eigene Regeln'].map((n,i)=>`<button data-v="${i-1}" aria-pressed="${i===0}">${n}</button>`).join('');
 function setScheme(v){
   schemeSel=v;
   $('schemeChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));
@@ -373,14 +384,28 @@ function setScheme(v){
 function updatePlan(){
   const el=$('planInfo');
   if(schemeSel<0){el.innerHTML=`<p>Das Schema wird beim Start ausgelost. Ihr seht es über jeder Reihe und im Menü.</p>`;return}
-  const s=SCHEMES[schemeSel];
-  el.innerHTML=`<p>${s.good}</p>${planHTML(plan(s,rounds,perSel))}<button class="link" data-tut="${schemeSel}">Anleitung mit Beispiel</button>`;
+  if(schemeSel===CUSTOM){
+    const st=(id,v,min,max,l)=>`<span class="step"><button data-s="${id}" data-d="-1" aria-label="${l} weniger" ${v<=min?'disabled':''}>−</button><output>${v}</output><button data-s="${id}" data-d="1" aria-label="${l} mehr" ${v>=max?'disabled':''}>+</button></span>`;
+    const cp=customPlan();
+    el.innerHTML=`<p>Legt Runden und Karten selbst fest. Die Kartenarten werden gemischt, die erste Karte ist eine Figur.</p>
+    <div class="cust"><div><b>Runden</b>${st('r',custom.length,2,6,'Runden')}<em>${total(cp)} Karten</em></div>
+    ${custom.map((n,i)=>`<div><b>Runde ${i+1}</b>${st('c'+i,n,1,3,'Karten in Runde '+(i+1))}<span>${cp[i].cats.map(c=>`<i style="--c:${c==null?'#fff':CATS[c].hex}"></i>`).join('')}</span></div>`).join('')}</div>`;
+    return;
+  }
+  const s=SCHEMES[schemeSel],P0=plan(s);
+  el.innerHTML=`<p>${s.good}</p>${planHTML(P0)}<p class="sum">${sum(P0)}</p><button class="link" data-tut="${schemeSel}">Anleitung mit Beispiel</button>`;
 }
 $('schemeChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setScheme(+b.dataset.v)});
-$('planInfo').addEventListener('click',e=>{const b=e.target.closest('[data-tut]');if(b)openTut(+b.dataset.tut,'intro')});
+$('planInfo').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tut]');if(t)return openTut(+t.dataset.tut,'intro');
+  const b=e.target.closest('[data-s]');if(!b||b.disabled)return;
+  const id=b.dataset.s,d=+b.dataset.d;
+  if(id==='r'){if(d>0&&custom.length<6)custom.push(2);if(d<0&&custom.length>2)custom.pop()}
+  else{const i=+id.slice(1);custom[i]=Math.min(3,Math.max(1,custom[i]+d))}
+  updatePlan();
+  const f=$('planInfo').querySelector(`[data-s="${id}"][data-d="${d}"]:not(:disabled)`)||$('planInfo').querySelector(`[data-s="${id}"]:not(:disabled)`);f&&f.focus();
+});
 function seg(id,fn){const bs=[...document.querySelectorAll(id+' button')];bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(+b.dataset.v)}))}
-seg('#segR',v=>{rounds=v;updatePlan()});
-seg('#segN',v=>{perSel=v;updatePlan()});
 
 // ---- Anleitung je Schema
 const tut=$('tut');let tutCtx='intro',tutFrom=null;
@@ -389,7 +414,7 @@ function openTut(i,ctx){
   $('tutBody').innerHTML=`<h2 id="tutT">${s.n}</h2><p class="src">${s.src}</p><p class="good">${s.good}</p>
   <ol class="steps">${s.r4.map((ph,k)=>{const ex=s.ex[k];return `<li><div class="h"><b>${ph[0]}</b><span>Runde ${k+1} · ${ph[2]} ${ph[2]===1?'Karte':'Karten'}</span></div>
    <div class="mini">${ex[0].map(n=>mc(byName(n))).join('')}</div><p class="ex">${ex[1]}</p></li>`}).join('')}</ol>
-  <p class="note">Bei 3 Runden: ${s.r3.map(x=>x[0]).join(' / ')} – ${counts(s,3)} Karten.</p>
+  <p class="note">${sum(plan(s))}: ${counts(s)}</p>
   ${ctx==='intro'?`<button class="btn" data-t="pick">Dieses Schema wählen</button><button class="btn" data-t="close">Schließen</button>`:`<button class="btn" data-t="close">Zurück zum Spiel</button>`}`;
   tut.hidden=false;tut.dataset.i=i;$('tutBody').scrollTop=0;tut.querySelector('.btn').focus();
 }
@@ -407,7 +432,7 @@ function newCard(cat){const ic=draw(cat);return {id:++uid,ic,img:paint(ic),fresh
 function sizeCards(){
   const byH=((innerHeight-200)/rounds-42)*7/12;
   const byW=(Math.min(innerWidth,760)-24-24)/3;
-  document.documentElement.style.setProperty('--cw',Math.round(Math.max(76,Math.min(byW,byH,180)))+'px');
+  document.documentElement.style.setProperty('--cw',Math.round(Math.max(rounds>4?64:76,Math.min(byW,byH,180)))+'px');
 }
 function render(){
   let h='';
@@ -427,8 +452,9 @@ function deal(){
   let figs=rows.flat().filter(c=>c.ic[2]===0).length;
   const row=P[rows.length].cats.map((cat,k)=>{
     if(cat===0&&figs>=MAXFIG&&!(rows.length===0&&k===0))cat=2;
-    if(cat===0)figs++;
-    return newCard(cat);
+    if(cat==null&&figs>=MAXFIG)cat=1+Math.random()*3|0;
+    const c=newCard(cat);if(c.ic[2]===0)figs++;
+    return c;
   });
   rows.push(row);
   render();
@@ -436,8 +462,9 @@ function deal(){
   el&&el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function startGame(){
-  scheme=SCHEMES[schemeSel<0?Math.random()*SCHEMES.length|0:schemeSel];
-  P=plan(scheme,rounds,perSel);
+  if(schemeSel===CUSTOM){P=customPlan();scheme={n:'Eigene Regeln',src:sum(P),custom:true}}
+  else{scheme=SCHEMES[schemeSel<0?Math.random()*SCHEMES.length|0:schemeSel];P=plan(scheme)}
+  rounds=P.length;
   deck=shuffle([...ICONS]);rows=[];
   intro.hidden=true;onboard.hidden=true;game.hidden=false;sizeCards();scrollTo(0,0);deal();
 }
@@ -456,6 +483,7 @@ table.addEventListener('click',e=>{
 const menu=$('menu'),menuBtn=$('menuBtn');
 function openMenu(){
   $('menuInfo').textContent=rows.length>=rounds?`Alle ${rounds} Runden gespielt`:`Runde ${rows.length} von ${rounds}`;
+  menu.querySelector('[data-a=tut]').hidden=!!scheme.custom;
   $('menuScheme').innerHTML=`<b>${scheme.n}</b><span>${scheme.src}</span><ol>${P.map(p=>`<li>${p.lead}</li>`).join('')}</ol>`;
   menu.hidden=false;menu.querySelector('.btn').focus();
 }
