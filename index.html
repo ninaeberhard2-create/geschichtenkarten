@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Geschichtenkarten</title>
-<meta name="claude:search" content="Ein Erzählspiel mit Bildkarten im Risografie-Look: Nach einem animierten Startbildschirm wählt man drei oder vier Runden und bis zu drei Karten pro Runde, dann kommen die Karten Reihe für Reihe auf den Tisch und man erzählt daraus eine Geschichte weiter. Vollflächig farbige Karten mit gerasterten, versetzt gedruckten Motiven auf hellem Papier. Detaillierte Illustrationen von Drachen, Burgen, Zaubertränken und Schatzkarten, Karten im hohen Tarot-Format, Menü im laufenden Spiel. Kartenarten nach Zutaten der Geschichte farbig sortiert; jede Runde folgt einem Erzählschema wie Story Spine, Heldenreise oder Spannungsbogen. Ähnlich wie Story Cubes oder Erzählkarten.">
+<meta name="claude:search" content="Ein Erzählspiel mit Bildkarten im Risografie-Look: Eine Einführung zum Durchwischen erklärt das Spiel, dann wählt man ein Erzählschema wie Story Spine, Heldenreise, Spannungsbogen oder Kishōtenketsu, die Zahl der Runden und Karten, und erzählt Reihe für Reihe eine Geschichte. Zu jedem Schema gibt es eine kurze Anleitung mit Beispielgeschichte. Farbige Karten im Tarot-Format nach Figuren, Orten, Dingen und Ereignissen, ähnlich wie Story Cubes oder Erzählkarten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f6f3ec;--ink:#1d1d1b;--soft:#4a4a52;--pink:#ff48b0;--yel:#ffe800;--blue:#2d3c6e;--cw:120px}
+:root{color-scheme:light;--bg:#f6f3ec;--ink:#1d1d1b;--soft:#4a4a52;--pink:#ff48b0;--blue:#2d3c6e;--cw:120px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -19,14 +19,64 @@ button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 .btn{height:54px;padding:0 30px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:400 20px/1 "Archivo Black",Archivo,sans-serif;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.35;box-shadow:none;cursor:default}
+.btn.sm{height:46px;padding:0 20px;font-size:17px}
+.link{border:0;background:none;padding:10px 4px;font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+h2{font:400 clamp(28px,7vw,38px)/1.05 "Archivo Black",Archivo,sans-serif;margin:0}
+.mc{display:inline-block;width:var(--w,64px);aspect-ratio:7/12;border-radius:6px;box-shadow:2px 2px 0 var(--ink)}
+.plan{display:grid;gap:8px}
+.plan>div{display:flex;align-items:center;gap:10px}
+.plan span{display:flex;gap:4px;flex:none;width:68px;justify-content:flex-end}
+.plan i{width:16px;height:27px;border-radius:3px;border:2px solid var(--ink);background:var(--c)}
+.plan small{font-weight:800;font-size:14px;line-height:1.25;text-align:left}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#intro{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));text-align:center}
-.fan{position:relative;width:min(300px,78vw);height:min(230px,58vw)}
+#onboard{min-height:100dvh;display:flex;flex-direction:column}
+#obSkip{position:fixed;top:max(8px,env(safe-area-inset-top));right:12px;z-index:3}
+.ob{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.ob::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:64px 24px 8px;text-align:center}
+.slide p{margin:0;max-width:26em;color:var(--soft);font-size:17px}
+.vis{min-height:min(270px,38vh);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.vis figure{margin:0;display:grid;gap:6px;justify-items:center;font-weight:800;font-size:14px}
+.fan3 .mc{--w:min(110px,26vw);margin:0 -14px}
+.fan3 .mc:nth-child(1){transform:rotate(-10deg) translateY(10px)}
+.fan3 .mc:nth-child(3){transform:rotate(10deg) translateY(10px)}
+.list4{display:grid;gap:8px;width:min(330px,100%)}
+.list4 div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:800}
+.list4 span{color:var(--soft)}
+.tap{position:relative}
+.tap::after{content:"";position:absolute;left:50%;top:48%;width:46px;height:46px;margin:-23px;border:3px solid var(--ink);border-radius:50%;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.8);opacity:0}}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+.obnav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px max(18px,env(safe-area-inset-bottom))}
+.dots{display:flex;gap:8px}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+</style>
+<section id="onboard" hidden aria-label="Einführung">
+  <button class="link" id="obSkip">Überspringen</button>
+  <div class="ob" id="obTrack">
+    <article class="slide"><div class="vis fan3" id="ob1"></div><h2>Erzählt gemeinsam eine Geschichte</h2><p>Runde für Runde kommen Bildkarten auf den Tisch. Ihr erzählt, wie die Bilder zusammenhängen.</p></article>
+    <article class="slide"><div class="vis" id="ob2"></div><h2>Vier Zutaten</h2><p>Die Farbe zeigt, was eine Karte in die Geschichte bringt: wer, wo, womit und was passiert.</p></article>
+    <article class="slide"><div class="vis" id="ob3"></div><h2>Reihe für Reihe</h2><p>Jede Reihe ist ein Abschnitt der Geschichte, der Satzanfang darüber hilft beim Weitererzählen. Die erste Karte ist immer eine Figur.</p></article>
+    <article class="slide"><div class="vis" id="ob4"></div><h2>Erzählschemen</h2><p>Ein Schema gibt der Geschichte ihre Form und bestimmt, wie viele Karten pro Runde kommen. Wählt eins aus oder lasst es auslosen, zu jedem gibt es eine Anleitung mit Beispiel.</p></article>
+    <article class="slide"><div class="vis" id="ob5"></div><h2>Tauschen und Menü</h2><p>Passt ein Bild nicht, tippt darauf: Es kommt ein neues der gleichen Art. Über das Menü oben rechts könnt ihr neu mischen oder das Schema nachlesen.</p></article>
+  </div>
+  <div class="obnav">
+    <button class="btn sm" id="obPrev">Zurück</button>
+    <div class="dots" id="obDots" aria-hidden="true"></div>
+    <button class="btn sm" id="obNext">Weiter</button>
+  </div>
+</section>
+
+<style>
+#intro{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));text-align:center}
+.fan{position:relative;width:min(280px,74vw);height:min(200px,52vw)}
 .fan img{position:absolute;left:50%;bottom:0;width:28%;aspect-ratio:7/12;margin-left:-14%;border-radius:8px;box-shadow:3px 3px 0 var(--ink);transform-origin:50% 120%;opacity:0}
 .go .fan img{animation:fly .7s cubic-bezier(.2,.9,.25,1.2) forwards,bob 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*.12s),calc(1s + var(--i)*.25s)}
 @keyframes fly{from{opacity:0;transform:translateY(70vh) rotate(0deg)}to{opacity:1;transform:translateX(var(--x)) rotate(var(--r))}}
@@ -39,36 +89,46 @@ button{font:inherit;color:inherit;cursor:pointer}
 .go .title .b{animation:regB 1s cubic-bezier(.3,.8,.2,1) .5s both}
 @keyframes regA{from{transform:translate(-18px,12px);opacity:0}to{transform:translate(4px,3px);opacity:1}}
 @keyframes regB{from{transform:translate(18px,-12px);opacity:0}to{transform:none;opacity:1}}
-.lead{margin:0;max-width:24em;color:var(--soft);font-size:16px}
-.setup{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px}
 .go .rise{animation:rise .6s ease-out both;animation-delay:calc(1.1s + var(--d,0s))}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
-.ctl{display:grid;gap:6px;font-weight:800;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.legend span{padding:3px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--c);font-weight:800;font-size:14px}
+.box{width:min(440px,100%);display:grid;gap:12px;padding:16px;border:2px solid var(--ink);border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--ink)}
+.lbl{font-weight:800;font-size:14px;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+#planInfo{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--bg);text-align:left}
+#planInfo p{margin:0;font-size:15px;color:var(--soft)}
+#planInfo .link{justify-self:start;padding:6px 0}
+.setup{display:flex;flex-wrap:wrap;gap:14px 20px}
+.ctl{display:grid;gap:6px;font-weight:800;font-size:14px;text-align:left}
 .seg{display:flex;border:2px solid var(--ink);border-radius:999px;padding:3px;background:#fff}
-.seg button{border:0;background:none;min-width:48px;height:44px;border-radius:999px;font-weight:800;font-size:18px}
+.seg button{border:0;background:none;min-width:46px;height:42px;padding:0 10px;border-radius:999px;font-weight:800;font-size:17px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .tip{margin:0;font-size:13px;color:var(--soft)}
 .tip a{color:inherit}
-.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.legend span{padding:3px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--c);font-weight:800;font-size:14px}
-.btn:disabled{opacity:.4}
 </style>
-<section id="intro">
+<section id="intro" hidden>
   <div class="fan" id="fan" aria-hidden="true"></div>
   <h1 class="title" aria-label="Geschichtenkarten"><span class="a" aria-hidden="true">Geschichten&shy;karten</span><span class="b" aria-hidden="true">Geschichten&shy;karten</span></h1>
-  <p class="lead rise">Zieh Runde für Runde neue Bildkarten und erzählt gemeinsam eine Geschichte. Jede Geschichte folgt einem zufällig gewählten Erzählschema und beginnt mit einer Figur.</p>
-  <div class="legend rise" id="legend" style="--d:.08s" aria-label="Kartenarten"></div>
-  <div class="setup rise" style="--d:.15s">
-    <div class="ctl">Runden<div class="seg" id="segR"><button data-v="3" aria-pressed="true">3</button><button data-v="4" aria-pressed="false">4</button></div></div>
-    <div class="ctl">Karten pro Runde<div class="seg" id="segN"><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="true">3</button></div></div>
+  <div class="legend rise" id="legend" aria-label="Kartenarten"></div>
+  <div class="box rise" style="--d:.12s">
+    <div class="lbl">Erzählschema</div>
+    <div class="chips" id="schemeChips" role="group" aria-label="Erzählschema"></div>
+    <div id="planInfo" aria-live="polite"></div>
+    <div class="setup">
+      <div class="ctl">Runden<div class="seg" id="segR"><button data-v="3" aria-pressed="false">3</button><button data-v="4" aria-pressed="true">4</button></div></div>
+      <div class="ctl">Karten pro Runde<div class="seg" id="segN"><button data-v="0" aria-pressed="true">Schema</button><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button></div></div>
+    </div>
   </div>
-  <button class="btn rise" id="start" style="--d:.3s">Los geht’s</button>
-  <p class="tip rise" style="--d:.45s">Ein Tipp auf eine Karte tauscht ihr Motiv, die Kartenart bleibt.<br>Illustrationen: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0</p>
+  <button class="btn rise" id="start" style="--d:.25s">Los geht’s</button>
+  <p class="tip rise" style="--d:.4s"><button class="link" id="obOpen">Einführung ansehen</button><br>Illustrationen: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0</p>
 </section>
 
 <style>
 #game{min-height:100dvh;display:flex;flex-direction:column}
-#table{flex:1;padding:max(18px,env(safe-area-inset-top)) 12px 18px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+#table{flex:1;padding:max(70px,calc(env(safe-area-inset-top) + 64px)) 12px 18px;display:flex;flex-direction:column;gap:14px;justify-content:center}
 .round{display:grid;gap:6px}
 .round>p{margin:0;text-align:center;font-weight:800;font-size:15px;line-height:1.2}
 .round.later>p{opacity:.45}
@@ -84,48 +144,63 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes deal{from{transform:translate(-24px,-70px) rotate(-14deg);opacity:0}}
 .card.deal{animation:deal .5s cubic-bezier(.2,.8,.25,1.15) both}
 .bar{position:sticky;bottom:0;display:flex;justify-content:center;padding:12px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
-</style>
-<style>
 #menuBtn{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
-#menuBtn i{width:16px;height:12px;border-block:2px solid var(--ink);position:relative}
-#menuBtn i::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid var(--ink)}
-.sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(29,29,27,.45)}
-.panel{width:min(340px,100%);display:grid;gap:12px;padding:22px;background:var(--bg);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);text-align:center;animation:pop .25s ease-out}
+.burger{width:16px;height:12px;border-block:2px solid var(--ink);position:relative}
+.burger::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid var(--ink)}
+</style>
+<section id="game" hidden>
+  <button id="menuBtn" aria-haspopup="dialog" aria-controls="menu"><i class="burger" aria-hidden="true"></i>Menü</button>
+  <main id="table" aria-live="polite"></main>
+  <div class="bar"><button class="btn" id="next">Weiter</button></div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(29,29,27,.45)}
+.panel{width:min(360px,100%);max-height:calc(100dvh - 32px);overflow:auto;display:grid;gap:12px;padding:22px;background:var(--bg);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);text-align:center;animation:pop .25s ease-out}
 @keyframes pop{from{transform:translateY(12px) scale(.97);opacity:0}}
-.panel h2{margin:0;font:400 28px/1.1 "Archivo Black",Archivo,sans-serif}
-.panel p{margin:0 0 4px;color:var(--soft)}
+.panel p{margin:0;color:var(--soft)}
 .panel .btn{width:100%;font-size:18px}
 .panel small{color:var(--soft);font-size:13px}
+.panel small a{color:inherit}
 #menuScheme{text-align:left;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:15px}
 #menuScheme b{display:block;font-size:16px}
 #menuScheme span{color:var(--soft);font-size:13px}
 #menuScheme ol{margin:8px 0 0;padding-left:22px}
-.panel small a{color:inherit}
-#game #table{padding-top:max(70px,calc(env(safe-area-inset-top) + 64px))}
+.tpanel{width:min(520px,100%);text-align:left}
+.tpanel .src{font-size:14px}
+.good{padding:10px 12px;border-radius:10px;background:#fff;border:2px solid var(--ink);color:var(--ink)!important;font-weight:800;font-size:15px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;gap:8px;padding-top:12px;border-top:2px solid var(--ink)}
+.steps .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.steps .h b{font-size:17px}
+.steps .h span{font-size:13px;color:var(--soft);white-space:nowrap}
+.steps .mini{display:flex;gap:8px}
+.steps .mini .mc{--w:58px}
+.steps .ex{color:var(--ink);font-size:16px}
+.tpanel .note{font-size:14px}
 </style>
-<section id="game" hidden>
-  <button id="menuBtn" aria-haspopup="dialog" aria-controls="menu"><i aria-hidden="true"></i>Menü</button>
-  <main id="table" aria-live="polite"></main>
-  <div class="bar"><button class="btn" id="next">Weiter</button></div>
-  <div class="sheet" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT" hidden>
-    <div class="panel">
-      <h2 id="menuT">Menü</h2>
-      <p id="menuInfo"></p>
-      <div id="menuScheme"></div>
-      <button class="btn" data-a="resume">Weiterspielen</button>
-      <button class="btn" data-a="restart">Neu mischen</button>
-      <button class="btn" data-a="home">Zum Startbildschirm</button>
-      <small>Illustrationen: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0</small>
-    </div>
+<div class="sheet" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT" hidden>
+  <div class="panel">
+    <h2 id="menuT">Menü</h2>
+    <p id="menuInfo"></p>
+    <div id="menuScheme"></div>
+    <button class="btn" data-a="resume">Weiterspielen</button>
+    <button class="btn" data-a="tut">Schema erklärt</button>
+    <button class="btn" data-a="restart">Neu mischen</button>
+    <button class="btn" data-a="home">Zum Startbildschirm</button>
+    <small>Illustrationen: <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0</small>
   </div>
-</section>
+</div>
+<div class="sheet" id="tut" role="dialog" aria-modal="true" aria-labelledby="tutT" hidden>
+  <div class="panel tpanel" id="tutBody"></div>
+</div>
 
 <script>
 {
 // Motive: game-icons.net (CC BY 3.0), geladen aus icons.json
 let ICONS=[];
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-// Kategorien = Zutaten der Geschichte, je eigene Papierfarbe (+ Wort auf der Karte, nicht nur Farbe)
+// Kategorien = Zutaten der Geschichte, je eigene Papierfarbe (Kategorie zusätzlich im Alt-Text)
 // Kontrastschema (WCAG, geprüft; Füllfarben ausgespart):
 // schwarze Zeichnung ≥ 10:1 zum Papier und ≥ 3,5:1 zu jeder Füllfarbe · Füllfarben ≥ 2,6:1 zum Papier
 // Hintergrund-Raster ≤ 1,6:1 zum Papier (tritt zurück)
@@ -192,38 +267,140 @@ function paint(ic){
   return oc.toDataURL('image/jpeg',.9);
 }
 
-const intro=document.getElementById('intro'),game=document.getElementById('game');
-const table=document.getElementById('table'),next=document.getElementById('next'),fan=document.getElementById('fan');
-let rounds=3,per=3,rows=[],deck=[],uid=0;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-
-function showIntro(){
-  game.hidden=true;intro.hidden=false;
-  const pick=[0,1,2,3].map(k=>shuffle(ICONS.filter(x=>x[2]===k))[0]);const syms=shuffle([...pick,shuffle(ICONS.filter(x=>x[2]===0))[1]]);
-  const pos=[[-92,-20],[-46,-10],[0,0],[46,10],[92,20]];
-  fan.innerHTML=syms.map((s,i)=>`<img style="--i:${i};--x:${pos[i][0]}%;--r:${pos[i][1]}deg;z-index:${i}" src="${paint(s)}" alt="">`).join('');
-  intro.classList.remove('go');void intro.offsetWidth;intro.classList.add('go');
-  scrollTo(0,0);
-}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Erzählschemen. Gemeinsamer Kern der Modelle: Ausgangslage → Störung → Weg/Prüfung → Auflösung;
 // Kishōtenketsu als Gegenmodell ohne Konflikt (Wendung statt Kampf).
-// Je Phase: Satzanfang + Kartenarten nach Priorität (0 Figur, 1 Ort, 2 Ding, 3 Ereignis).
-// Bei 1–2 Karten pro Runde zählen die ersten Plätze. three = Phasen für 3 Runden.
+// Phase: [Satzanfang, Kartenarten nach Priorität (0 Figur, 1 Ort, 2 Ding, 3 Ereignis), Kartenzahl im Schema]
+// Wenige Karten an Wendepunkten bündeln die Aufmerksamkeit, viele Karten öffnen die Welt.
 const SCHEMES=[
- {n:'Story Spine',src:'nach Kenn Adams, Improtheater',three:[0,1,3],ph:[
-  ['Es war einmal …',[0,1,2]],['Bis eines Tages …',[3,0,2]],['Deshalb …',[2,1,0]],['Bis schließlich …',[3,2,1]]]},
- {n:'Heldenreise',src:'nach Campbell und Vogler, verkürzt',three:[0,1,3],ph:[
-  ['In der gewohnten Welt …',[0,1,2]],['Der Ruf ins Abenteuer …',[3,1,0]],['Die Prüfung …',[0,2,3]],['Die Rückkehr …',[2,1,3]]]},
- {n:'Spannungsbogen',src:'Einleitung, Hauptteil, Höhepunkt, Schluss',three:[0,2,3],ph:[
-  ['Wer? Wo? Wann? …',[0,1,2]],['Dann wird es spannend …',[2,3,0]],['Der Höhepunkt …',[3,0,1]],['Zum Schluss …',[1,2,0]]]},
- {n:'Kishōtenketsu',src:'vierteilig, aus China und Japan, ohne Konflikt',three:[0,2,3],ph:[
-  ['Da ist …',[0,1,2]],['Jeden Tag …',[2,0,1]],['Ganz unerwartet …',[3,1,2]],['Und so hängt alles zusammen …',[0,2,1]]]}
+ {n:'Story Spine',src:'nach Kenn Adams, aus dem Improtheater',good:'Der leichteste Einstieg: Jede Runde ist ein Satzanfang, die Geschichte erzählt sich fast von selbst.',
+  r4:[['Es war einmal …',[0,1,2],3],['Bis eines Tages …',[3,0,2],1],['Deshalb …',[2,1,0],3],['Bis schließlich …',[3,2,1],2]],
+  r3:[['Es war einmal …',[0,1,2],3],['Bis eines Tages …',[3,0,2],2],['Deshalb … bis schließlich …',[2,3,1],3]],
+  ex:[[['Fuchs','Leuchtturm','Laterne'],'Es war einmal ein Fuchs, der auf einem Leuchtturm wohnte und jeden Abend die große Laterne anzündete.'],
+      [['Gewitter'],'Bis eines Tages ein Gewitter kam und die Laterne zerbrach.'],
+      [['Schatzkarte','Höhle','Eule'],'Deshalb folgte er einer alten Schatzkarte bis zu einer Höhle. Dort wohnte eine Eule, die wusste, wo man Licht findet.'],
+      [['Sternschnuppe','Kristallkugel'],'Bis schließlich eine Sternschnuppe in die Kristallkugel der Eule fiel – und der Leuchtturm wieder strahlte.']]},
+ {n:'Heldenreise',src:'nach Joseph Campbell und Christopher Vogler, verkürzt',good:'Für Abenteuer: Jemand bricht auf, besteht eine Prüfung und kommt verändert zurück.',
+  r4:[['In der gewohnten Welt …',[0,1,2],2],['Der Ruf ins Abenteuer …',[3,1,0],1],['Die Prüfung …',[0,2,3],3],['Die Rückkehr …',[2,1,3],2]],
+  r3:[['In der gewohnten Welt …',[0,1,2],2],['Aufbruch und Prüfung …',[3,0,2],3],['Die Rückkehr …',[2,1,3],2]],
+  ex:[[['Schnecke','Pilzhaus'],'Eine Schnecke lebt gemütlich in ihrem Pilzhaus am Waldrand.'],
+      [['Alarm'],'Eines Morgens läuten alle Glocken: Der Wald trocknet aus.'],
+      [['Drache','Kessel','Zauber'],'Nur ein Trank aus dem Kessel des Drachen kann helfen. Mit einem Zauber macht sich die Schnecke unsichtbar und kriecht an ihm vorbei.'],
+      [['Zaubertrank','Wald'],'Zurück im Wald gießt sie den Zaubertrank aus – und alles wird wieder grün. Seitdem traut sie sich mehr zu.']]},
+ {n:'Spannungsbogen',src:'Einleitung, Hauptteil mit Höhepunkt, Schluss – wie im Aufsatz',good:'Für Krimi- und Gruselgeschichten: Die Spannung steigt bis zu einem Höhepunkt und löst sich dann.',
+  r4:[['Wer? Wo? Wann? …',[0,1,2],3],['Dann wird es spannend …',[2,3,0],2],['Der Höhepunkt …',[3,0,1],1],['Zum Schluss …',[1,0,2],2]],
+  r3:[['Wer? Wo? Wann? …',[0,1,2],3],['Der Höhepunkt …',[3,2,0],2],['Zum Schluss …',[1,0,2],2]],
+  ex:[[['Katze','Uhrturm','Lupe'],'Kommissarin Katze wohnt im alten Uhrturm. Ihre Lupe hat sie immer dabei.'],
+      [['Schlüssel','Beobachtet'],'Eines Nachts ist der Schlüssel zum Turm verschwunden. Und sie hat das Gefühl, beobachtet zu werden.'],
+      [['Finsternis'],'Um Mitternacht gehen alle Lichter aus. Ein Flattern, ein Klirren – dann Stille.'],
+      [['Baumhaus','Fledermaus'],'Die Spur führt zu einem Baumhaus: Eine Fledermaus sammelt glänzende Dinge. Sie gibt den Schlüssel zurück und bekommt einen eigenen.']]},
+ {n:'Kishōtenketsu',src:'vierteilige Erzählform aus China, Korea und Japan',good:'Für ruhige Geschichten ohne Bösewicht: Statt eines Kampfes bringt eine überraschende Wendung alles in Bewegung.',
+  r4:[['Da ist …',[0,1,2],2],['Jeden Tag …',[2,0,1],3],['Ganz unerwartet …',[3,1,2],1],['Und so hängt alles zusammen …',[2,0,1],2]],
+  r3:[['Da ist … und jeden Tag …',[0,1,2],3],['Ganz unerwartet …',[3,1,2],1],['Und so hängt alles zusammen …',[2,0,1],2]],
+  ex:[[['Elefant','Insel'],'Da ist ein Elefant, der allein auf einer kleinen Insel lebt.'],
+      [['Angel','Frosch','Brücke'],'Jeden Tag angelt er an der alten Brücke, und ein Frosch erzählt ihm Witze.'],
+      [['Schneefall'],'Ganz unerwartet fällt Schnee – mitten im Sommer.'],
+      [['Teekanne','Schneemann'],'Die beiden bauen einen Schneemann und kochen Tee. Seitdem wartet die ganze Insel jeden Sommer auf den Schnee.']]}
 ];
 const MAXFIG=3; // wenige Figuren halten die Geschichte erzählbar
-let scheme=SCHEMES[0];
-const phases=()=>rounds===3?scheme.three.map(i=>scheme.ph[i]):scheme.ph;
-function draw(cat){if(cat==null)return deck.pop();const k=deck.map(x=>x[2]).lastIndexOf(cat);return k<0?deck.pop():deck.splice(k,1)[0]}
+const plan=(s,r,p)=>(r===3?s.r3:s.r4).map(([lead,slots,n])=>({lead,cats:slots.slice(0,p||n)}));
+const counts=(s,r)=>(r===3?s.r3:s.r4).map(x=>x[2]).join(' · ');
+const planHTML=P=>`<div class="plan">${P.map(r=>`<div><span>${r.cats.map(c=>`<i style="--c:${CATS[c].hex}" title="${CATS[c].n}"></i>`).join('')}</span><small>${r.lead}</small></div>`).join('')}</div>`;
+
+// Bilder: je Motiv einmal drucken und merken (Beispiele, Einführung)
+const cache=new Map();
+const byName=n=>ICONS.find(x=>x[0]===n);
+const printed=ic=>{if(!cache.has(ic[0]))cache.set(ic[0],paint(ic));return cache.get(ic[0])};
+const mc=(ic,w)=>`<img class="mc" ${w?`style="--w:${w}"`:''} src="${printed(ic)}" alt="${CATS[ic[2]].n}: ${esc(ic[0])}">`;
+
+// Zustand
+let schemeSel=-1,rounds=4,perSel=0,scheme=SCHEMES[0],P=[],rows=[],deck=[],uid=0;
+const onboard=$('onboard'),intro=$('intro'),game=$('game'),table=$('table'),next=$('next');
+
+// ---- Einführung
+const track=$('obTrack'),slides=[...track.children];
+$('obDots').innerHTML=slides.map(()=>'<i></i>').join('');
+const obIdx=()=>Math.round(track.scrollLeft/Math.max(1,track.clientWidth));
+function obSync(){
+  const i=obIdx();
+  [...$('obDots').children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  $('obPrev').disabled=i===0;
+  $('obNext').textContent=i===slides.length-1?'Zum Spiel':'Weiter';
+}
+function obGo(i){track.scrollTo({left:i*track.clientWidth,behavior:'smooth'})}
+track.addEventListener('scroll',()=>requestAnimationFrame(obSync));
+$('obPrev').addEventListener('click',()=>obGo(obIdx()-1));
+$('obNext').addEventListener('click',()=>{const i=obIdx();i>=slides.length-1?obDone():obGo(i+1)});
+$('obSkip').addEventListener('click',obDone);
+onboard.addEventListener('keydown',e=>{if(e.key==='ArrowRight')obGo(obIdx()+1);if(e.key==='ArrowLeft')obGo(obIdx()-1)});
+function buildOnboard(){
+  const one=k=>shuffle(ICONS.filter(x=>x[2]===k))[0];
+  $('ob1').innerHTML=[one(1),one(0),one(3)].map(ic=>mc(ic)).join('');
+  $('ob2').innerHTML=CATS.map((c,k)=>`<figure>${mc(one(k),'min(70px,19vw)')}<figcaption>${c.pl}</figcaption></figure>`).join('');
+  $('ob3').innerHTML=planHTML(plan(SCHEMES[0],4,0));
+  $('ob4').innerHTML=`<div class="list4">${SCHEMES.map(s=>`<div>${s.n}<span>${counts(s,4)}</span></div>`).join('')}</div>`;
+  $('ob5').innerHTML=`<div class="tap">${mc(one(2),'110px')}</div><span class="pill"><i class="burger" aria-hidden="true"></i>Menü</span>`;
+}
+function showOnboard(){
+  intro.hidden=true;game.hidden=true;onboard.hidden=false;
+  track.scrollLeft=0;obSync();$('obNext').focus();
+}
+function obDone(){store.set('gk-onboarded','1');onboard.hidden=true;showIntro()}
+$('obOpen').addEventListener('click',showOnboard);
+
+// ---- Startbildschirm
+function showIntro(){
+  game.hidden=true;onboard.hidden=true;intro.hidden=false;
+  const pick=[0,1,2,3].map(k=>shuffle(ICONS.filter(x=>x[2]===k))[0]);
+  const syms=shuffle([...pick,shuffle(ICONS.filter(x=>x[2]===0))[1]]);
+  const pos=[[-92,-20],[-46,-10],[0,0],[46,10],[92,20]];
+  $('fan').innerHTML=syms.map((s,i)=>`<img style="--i:${i};--x:${pos[i][0]}%;--r:${pos[i][1]}deg;z-index:${i}" src="${paint(s)}" alt="">`).join('');
+  intro.classList.remove('go');void intro.offsetWidth;intro.classList.add('go');
+  scrollTo(0,0);
+}
+$('schemeChips').innerHTML=['Zufall',...SCHEMES.map(s=>s.n)].map((n,i)=>`<button data-v="${i-1}" aria-pressed="${i===0}">${n}</button>`).join('');
+function setScheme(v){
+  schemeSel=v;
+  $('schemeChips').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));
+  updatePlan();
+}
+function updatePlan(){
+  const el=$('planInfo');
+  if(schemeSel<0){el.innerHTML=`<p>Das Schema wird beim Start ausgelost. Ihr seht es über jeder Reihe und im Menü.</p>`;return}
+  const s=SCHEMES[schemeSel];
+  el.innerHTML=`<p>${s.good}</p>${planHTML(plan(s,rounds,perSel))}<button class="link" data-tut="${schemeSel}">Anleitung mit Beispiel</button>`;
+}
+$('schemeChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setScheme(+b.dataset.v)});
+$('planInfo').addEventListener('click',e=>{const b=e.target.closest('[data-tut]');if(b)openTut(+b.dataset.tut,'intro')});
+function seg(id,fn){const bs=[...document.querySelectorAll(id+' button')];bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(+b.dataset.v)}))}
+seg('#segR',v=>{rounds=v;updatePlan()});
+seg('#segN',v=>{perSel=v;updatePlan()});
+
+// ---- Anleitung je Schema
+const tut=$('tut');let tutCtx='intro',tutFrom=null;
+function openTut(i,ctx){
+  const s=SCHEMES[i];tutCtx=ctx;tutFrom=document.activeElement;
+  $('tutBody').innerHTML=`<h2 id="tutT">${s.n}</h2><p class="src">${s.src}</p><p class="good">${s.good}</p>
+  <ol class="steps">${s.r4.map((ph,k)=>{const ex=s.ex[k];return `<li><div class="h"><b>${ph[0]}</b><span>Runde ${k+1} · ${ph[2]} ${ph[2]===1?'Karte':'Karten'}</span></div>
+   <div class="mini">${ex[0].map(n=>mc(byName(n))).join('')}</div><p class="ex">${ex[1]}</p></li>`}).join('')}</ol>
+  <p class="note">Bei 3 Runden: ${s.r3.map(x=>x[0]).join(' / ')} – ${counts(s,3)} Karten.</p>
+  ${ctx==='intro'?`<button class="btn" data-t="pick">Dieses Schema wählen</button><button class="btn" data-t="close">Schließen</button>`:`<button class="btn" data-t="close">Zurück zum Spiel</button>`}`;
+  tut.hidden=false;tut.dataset.i=i;$('tutBody').scrollTop=0;tut.querySelector('.btn').focus();
+}
+function closeTut(){tut.hidden=true;tutFrom&&tutFrom.focus&&tutFrom.focus()}
+tut.addEventListener('click',e=>{
+  if(e.target===tut)return closeTut();
+  const b=e.target.closest('[data-t]');if(!b)return;
+  if(b.dataset.t==='pick')setScheme(+tut.dataset.i);
+  closeTut();
+});
+
+// ---- Spiel
+function draw(cat){const k=deck.map(x=>x[2]).lastIndexOf(cat);return k<0?deck.pop():deck.splice(k,1)[0]}
 function newCard(cat){const ic=draw(cat);return {id:++uid,ic,img:paint(ic),fresh:true}}
 function sizeCards(){
   const byH=((innerHeight-200)/rounds-42)*7/12;
@@ -232,55 +409,38 @@ function sizeCards(){
 }
 function render(){
   let h='';
-  for(let r=0;r<rounds;r++){
+  P.forEach((ph,r)=>{
     const row=rows[r];
-    const ph=phases()[r];
-    h+=`<div class="round${row?'':r===rows.length?' next':' later'}" id="row${r}" role="group" aria-label="Runde ${r+1}: ${ph[0]}"><p>${ph[0]}</p><div class="row">`;
-    if(row)row.forEach((c,k)=>{h+=`<button class="card${c.fresh?' deal down':''}" data-id="${c.id}" style="animation-delay:${k*110}ms" aria-label="Karte ${k+1} in Runde ${r+1} – antippen zum Tauschen"><div class="inner"><div class="front"><img alt="${CATS[c.ic[2]].n}: ${c.ic[0]}" src="${c.img}"></div><div class="back"></div></div></button>`});
-    else h+='<i class="slot"></i>'.repeat(per);
+    h+=`<div class="round${row?'':r===rows.length?' next':' later'}" id="row${r}" role="group" aria-label="Runde ${r+1}: ${ph.lead}"><p>${ph.lead}</p><div class="row">`;
+    if(row)row.forEach((c,k)=>{h+=`<button class="card${c.fresh?' deal down':''}" data-id="${c.id}" style="animation-delay:${k*110}ms" aria-label="Karte ${k+1} in Runde ${r+1} – antippen zum Tauschen"><div class="inner"><div class="front"><img alt="${CATS[c.ic[2]].n}: ${esc(c.ic[0])}" src="${c.img}"></div><div class="back"></div></div></button>`});
+    else h+='<i class="slot"></i>'.repeat(ph.cats.length);
     h+='</div></div>';
-  }
+  });
   table.innerHTML=h;
   table.querySelectorAll('.card.down').forEach((el,k)=>setTimeout(()=>el.classList.remove('down'),280+k*110));
   rows.flat().forEach(c=>c.fresh=false);
   next.textContent=rows.length>=rounds?'Neue Geschichte':'Weiter';
 }
 function deal(){
-  const slots=phases()[rows.length][1].slice(0,per);
   let figs=rows.flat().filter(c=>c.ic[2]===0).length;
-  const row=slots.map((cat,k)=>{
+  const row=P[rows.length].cats.map((cat,k)=>{
     if(cat===0&&figs>=MAXFIG&&!(rows.length===0&&k===0))cat=2;
     if(cat===0)figs++;
     return newCard(cat);
   });
   rows.push(row);
   render();
-  const el=document.getElementById('row'+(rows.length-1));
+  const el=$('row'+(rows.length-1));
   el&&el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function startGame(){
-  deck=shuffle([...ICONS]);rows=[];scheme=SCHEMES[Math.random()*SCHEMES.length|0];
-  intro.hidden=true;game.hidden=false;sizeCards();scrollTo(0,0);deal();
+  scheme=SCHEMES[schemeSel<0?Math.random()*SCHEMES.length|0:schemeSel];
+  P=plan(scheme,rounds,perSel);
+  deck=shuffle([...ICONS]);rows=[];
+  intro.hidden=true;onboard.hidden=true;game.hidden=false;sizeCards();scrollTo(0,0);deal();
 }
-const startBtn=document.getElementById('start');
+const startBtn=$('start');
 startBtn.addEventListener('click',startGame);
-const menu=document.getElementById('menu'),menuBtn=document.getElementById('menuBtn');
-function openMenu(){
-  document.getElementById('menuInfo').textContent=(rows.length>=rounds?`Alle ${rounds} Runden gespielt`:`Runde ${rows.length} von ${rounds}`);
-  document.getElementById('menuScheme').innerHTML=`<b>Erzählschema: ${scheme.n}</b><span>${scheme.src}</span><ol>${phases().map(p=>`<li>${p[0]}</li>`).join('')}</ol>`;
-  menu.hidden=false;menu.querySelector('.btn').focus();
-}
-function closeMenu(){menu.hidden=true;menuBtn.focus()}
-menuBtn.addEventListener('click',openMenu);
-menu.addEventListener('click',e=>{
-  if(e.target===menu)return closeMenu();
-  const a=e.target.closest('[data-a]');if(!a)return;
-  menu.hidden=true;
-  if(a.dataset.a==='resume')menuBtn.focus();
-  else if(a.dataset.a==='restart')startGame();
-  else showIntro();
-});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)closeMenu()});
 next.addEventListener('click',()=>{rows.length>=rounds?showIntro():deal()});
 table.addEventListener('click',e=>{
   const el=e.target.closest('.card');if(!el)return;
@@ -289,14 +449,37 @@ table.addEventListener('click',e=>{
   el.classList.add('down');
   setTimeout(()=>{const im=el.querySelector('img');im.src=c.img;im.alt=CATS[c.ic[2]].n+': '+c.ic[0];el.classList.remove('down')},300);
 });
-function seg(id,fn){const bs=[...document.querySelectorAll(id+' button')];bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(+b.dataset.v)}))}
-seg('#segR',v=>rounds=v);
-seg('#segN',v=>per=v);
+
+// ---- Menü
+const menu=$('menu'),menuBtn=$('menuBtn');
+function openMenu(){
+  $('menuInfo').textContent=rows.length>=rounds?`Alle ${rounds} Runden gespielt`:`Runde ${rows.length} von ${rounds}`;
+  $('menuScheme').innerHTML=`<b>${scheme.n}</b><span>${scheme.src}</span><ol>${P.map(p=>`<li>${p.lead}</li>`).join('')}</ol>`;
+  menu.hidden=false;menu.querySelector('.btn').focus();
+}
+function closeMenu(){menu.hidden=true;menuBtn.focus()}
+menuBtn.addEventListener('click',openMenu);
+menu.addEventListener('click',e=>{
+  if(e.target===menu)return closeMenu();
+  const a=e.target.closest('[data-a]');if(!a)return;
+  menu.hidden=true;
+  const v=a.dataset.a;
+  if(v==='resume')menuBtn.focus();
+  else if(v==='tut'){tutFrom=menuBtn;openTut(SCHEMES.indexOf(scheme),'game');tutFrom=menuBtn}
+  else if(v==='restart')startGame();
+  else showIntro();
+});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!tut.hidden)closeTut();else if(!menu.hidden)closeMenu()});
 addEventListener('resize',sizeCards);
+
+// ---- Laden
 startBtn.disabled=true;
-document.getElementById('legend').innerHTML=CATS.map(c=>`<span style="--c:${c.hex}">${c.pl}</span>`).join('');
-Promise.all([fetch('icons.json').then(r=>r.json()),document.fonts.load('800 30px Archivo').catch(()=>{})]).then(([j])=>{ICONS=j;startBtn.disabled=false;showIntro()})
-  .catch(()=>{document.querySelector('.lead').textContent='Die Bilder konnten nicht geladen werden. Bitte lade die Seite neu.'});
+$('legend').innerHTML=CATS.map(c=>`<span style="--c:${c.hex}">${c.pl}</span>`).join('');
+updatePlan();
+Promise.all([fetch('icons.json').then(r=>r.json()),document.fonts.load('800 30px Archivo').catch(()=>{})]).then(([j])=>{
+  ICONS=j;startBtn.disabled=false;buildOnboard();
+  store.get('gk-onboarded')?showIntro():showOnboard();
+}).catch(()=>{intro.hidden=false;$('planInfo').textContent='Die Bilder konnten nicht geladen werden. Bitte lade die Seite neu.'});
 }
 </script>
 </body>
